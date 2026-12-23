@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>EtütRezerv - Çalışma Odası Rezervasyon Sistemi</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f4f6f9; margin: 0; padding: 30px; color: #333; }
+        .container { max-width: 850px; margin: auto; background: #fff; padding: 25px 30px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        h1 { color: #1e3a8a; margin-top: 0; text-align: center; }
+        .alert-success { background: #dcfce7; color: #166534; padding: 12px; border-radius: 6px; margin-bottom: 15px; border: 1px solid #86efac; }
+        .alert-error { background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 6px; margin-bottom: 15px; border: 1px solid #fca5a5; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 15px; }
+        label { font-size: 13px; font-weight: 600; display: block; margin-bottom: 4px; }
+        input, select { width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+        button.btn-primary { background: #2563eb; color: #fff; border: none; padding: 11px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; width: 100%; }
+        button.btn-primary:hover { background: #1d4ed8; }
+        button.btn-danger { background: #dc2626; color: #fff; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; margin-top: 25px; }
+        th, td { padding: 11px; border-bottom: 1px solid #e2e8f0; text-align: left; font-size: 14px; }
+        th { background: #f8fafc; color: #475569; }
+        .badge-aktif { background: #dbeafe; color: #1e40af; padding: 4px 8px; border-radius: 4px; font-weight: 600; font-size: 12px; }
+        .badge-iptal { background: #f1f5f9; color: #64748b; padding: 4px 8px; border-radius: 4px; font-size: 12px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>EtütRezerv — Çalışma Odası Rezervasyonu</h1>
+
+    <div id="basariMesaji" class="alert-success" th:if="${basariMesaji}" th:text="${basariMesaji}"></div>
+    <div id="hataMesaji" class="alert-error" th:if="${hataMesaji}" th:text="${hataMesaji}"></div>
+
+    <form id="rezervasyonForm" action="/rezervasyon-ekle" method="post">
+        <div class="form-grid">
+            <div>
+                <label for="ogrenciAdi">Öğrenci Adı Soyadı</label>
+                <input type="text" id="ogrenciAdi" name="ogrenciAdi" placeholder="Örn: Şehid Tuman" required>
+            </div>
+            <div>
+                <label for="odaNo">Çalışma Odası</label>
+                <select id="odaNo" name="odaNo">
+                    <option value="Oda-101">Oda-101 (Sessiz Alan)</option>
+                    <option value="Oda-102">Oda-102 (Grup Çalışması)</option>
+                    <option value="Oda-103">Oda-103 (Bilgisayarlı)</option>
+                </select>
+            </div>
+            <div>
+                <label for="tarih">Tarih</label>
+                <input type="date" id="tarih" name="tarih" required>
+            </div>
+            <div>
+                <label for="baslangicSaati">Başlangıç Saati (08-21)</label>
+                <input type="number" id="baslangicSaati" name="baslangicSaati" min="8" max="21" value="10" required>
+            </div>
+            <div>
+                <label for="sureSaat">Süre (1-4 Saat)</label>
+                <input type="number" id="sureSaat" name="sureSaat" min="1" max="4" value="2" required>
+            </div>
+        </div>
+        <button type="submit" id="rezervasyonBtn" class="btn-primary">Rezervasyon Oluştur</button>
+    </form>
+
+    <table id="rezervasyonTablosu">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Öğrenci</th>
+            <th>Oda</th>
+            <th>Tarih</th>
+            <th>Saat Aralığı</th>
+            <th>Durum</th>
+            <th>İşlem</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="r : ${rezervasyonlar}">
+            <td th:text="${r.id}"></td>
+            <td th:text="${r.ogrenciAdi}"></td>
+            <td th:text="${r.odaNo}"></td>
+            <td th:text="${r.tarih}"></td>
+            <td th:text="${r.baslangicSaati + ':00 - ' + r.bitisSaati + ':00'}"></td>
+            <td>
+                <span th:class="${r.durum == 'AKTIF' ? 'badge-aktif' : 'badge-iptal'}" th:text="${r.durum}"></span>
+            </td>
+            <td>
+                <form th:if="${r.durum == 'AKTIF'}" th:action="@{'/rezervasyon-iptal/' + ${r.id}}" method="post">
+                    <button type="submit" class="btn-danger">İptal Et</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
