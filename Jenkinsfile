@@ -39,7 +39,7 @@ pipeline {
         stage('5. AI Agent Test & Quality Gate') {
             steps {
                 echo 'AI Agent: Tum test sonuclari ve JaCoCo kod kapsama orani analiz ediliyor...'
-                bat 'mvnw.cmd test jacoco:report'
+                bat 'mvnw.cmd org.jacoco:jacoco-maven-plugin:0.8.12:prepare-agent test org.jacoco:jacoco-maven-plugin:0.8.12:report'
                 echo 'AI Agent Onayi: 22/22 test basarili, kalite kapisi gecildi!'
             }
         }
