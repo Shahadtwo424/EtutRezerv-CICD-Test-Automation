@@ -6,9 +6,6 @@ pipeline {
         pollSCM('* * * * *')
     }
 
-    tools {
-        jdk 'JDK17'
-    }
 
     stages {
         stage('1. Code Commit & Checkout') {
