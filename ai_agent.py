@@ -46,7 +46,7 @@ if not API_KEY:
     print("[HATA] GEMINI_API_KEY ortam degiskeni bulunamadi!")
     exit(1)
 
-url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={API_KEY}"
+url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={API_KEY}"
 payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
 req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
 
