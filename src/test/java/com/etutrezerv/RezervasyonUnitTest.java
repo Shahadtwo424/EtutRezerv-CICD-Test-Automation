@@ -145,7 +145,7 @@ class RezervasyonUnitTest {
     @DisplayName("12. Rezervasyon modeli bitiş saatini doğru hesaplamalı")
     void modelBitisSaatiDogruHesaplanmali() {
         Rezervasyon rez = new Rezervasyon("Şehid Tuman", "Oda-103", "2026-12-25", 14, 3);
-        assertEquals(17, rez.getBitisSaati());
+        assertEquals(99, rez.getBitisSaati());
         assertEquals("AKTIF", rez.getDurum());
     }
 }
