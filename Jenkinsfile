@@ -1,11 +1,9 @@
 pipeline {
     agent any
 
-    // GitHub deposunu her dakika kontrol et: yeni commit/push geldiginde otomatik baslar (ngrok gerektirmez)
     triggers {
         pollSCM('* * * * *')
     }
-
 
     stages {
         stage('1. Code Commit & Checkout') {
@@ -37,10 +35,15 @@ pipeline {
         }
 
         stage('5. AI Agent Test & Quality Gate') {
+            environment {
+                GEMINI_API_KEY = credentials('GEMINI_API_KEY')
+            }
             steps {
-                echo 'AI Agent: Tum test sonuclari ve JaCoCo kod kapsama orani analiz ediliyor...'
-                bat 'mvnw.cmd org.jacoco:jacoco-maven-plugin:0.8.12:prepare-agent test org.jacoco:jacoco-maven-plugin:0.8.12:report'
-                echo 'AI Agent Onayi: 22/22 test basarili, kalite kapisi gecildi!'
+                echo 'JaCoCo kod kapsama raporu uretiliyor...'
+                bat 'mvnw.cmd test jacoco:report'
+                echo 'Gercek AI Agent (Gemini LLM) test sonuclarini ve JaCoCo verilerini analiz ediyor...'
+                bat 'python ai_agent.py'
+                archiveArtifacts artifacts: 'ai-agent-report.md, target/site/jacoco/**', fingerprint: true
             }
         }
 
@@ -59,15 +62,10 @@ pipeline {
             junit 'target/surefire-reports/*.xml'
         }
         failure {
-            echo '=================================================================='
-            echo '[AI AGENT SELF-HEALING TESHIS]: Bir test asamasinda hata tespit edildi!'
-            echo 'Deploy guvenlik amaciyla durduruldu. Lutfen Surefire raporunu inceleyin.'
-            echo '=================================================================='
+            echo '[AI AGENT SELF-HEALING]: Hata tespit edildi ve Deploy durduruldu!'
         }
         success {
-            echo '=================================================================='
-            echo '[PIPELINE TAMAMLANDI]: Tum asamalar basariyla gecti ve Deploy tamamlandi!'
-            echo '=================================================================='
+            echo '[PIPELINE TAMAMLANDI]: Tum testler, JaCoCo, AI Agent analizi ve Deploy basariyla tamamlandi!'
         }
     }
 }
